@@ -128,13 +128,7 @@ Shizuku must be running before Rish can be used.
 
 The installation, permissions and configuration of Rish are covered in the dedicated installation documentation.
 
-### Security model
-
-RUNIT does not require root access and does not attempt to bypass Android's security restrictions.
-
-All operations remain subject to Android's permission model and the privileges available to the Shizuku service.
-
-Users remain responsible for reviewing and authorizing the permissions required by each operation.
+## 9. RUNIT Installation
 
 Installation with curl:
 
@@ -154,7 +148,7 @@ wget -O install https://raw.githubusercontent.com/mornabis/runit/main/install
 chmod +x install
 ./install
 
-Current Development Status
+## 10. Current Development Status
 
 Current functionality
 
@@ -193,3 +187,11 @@ RUNIT does not require root access, bootloader unlocking or kernel modifications
 The project aims to give users greater control over the capabilities Android already allows, bringing the power and flexibility of traditional system administration back to the command line.
 
 The current script is a proof of concept. Its implementation and functionality will evolve as the project develops.
+
+### Security model
+
+RUNIT does not require root access and does not attempt to bypass Android's security restrictions.
+
+All operations remain subject to Android's permission model and the privileges available to the Shizuku service.
+
+Users remain responsible for reviewing and authorizing the permissions required by each operation.
