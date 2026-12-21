@@ -6,6 +6,11 @@ RUNIT — Rootless Unix Native Interface Toolkit
 
 Android system administration from the shell.
 
+
+https://github.com/user-attachments/assets/d11f1fae-0ef7-446f-8509-bac4a4288d92
+
+
+
 RunIt is an open-source project that brings a traditional system administration approach to modern Android devices.
 
 Inspired by Unix philosophy, RunIt uses Termux as its command-line environment and Shizuku as a controlled bridge to Android system services.
