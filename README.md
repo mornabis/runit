@@ -1,5 +1,9 @@
 RunIt
 
+<p align="center">
+  <img src="assets/runit-banner.png" alt="RUNIT - Android System Administration" width="100%">
+</p>
+
 Android system administration from the shell.
 
 RunIt is an open-source project that brings a traditional system administration approach to modern Android devices.
