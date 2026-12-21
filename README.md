@@ -1,4 +1,4 @@
-RUNIT — Rootless Unix Native Interface Toolkit
+RUNIT — Rootless Unix Native Interface Toolkit  
 
 <p align="center">
   <img src="assets/runit-banner.png" alt="RUNIT - Android System Administration" width="100%">
@@ -6,10 +6,7 @@ RUNIT — Rootless Unix Native Interface Toolkit
 
 Android system administration from the shell.
 
-
-https://github.com/user-attachments/assets/d11f1fae-0ef7-446f-8509-bac4a4288d92
-
-
+Demo video at the bottom of the page.
 
 RunIt is an open-source project that brings a traditional system administration approach to modern Android devices.
 
@@ -265,3 +262,9 @@ RUNIT does not require root access and does not attempt to bypass Android's secu
 All operations remain subject to Android's permission model and the privileges available to the Shizuku service.
 
 Users remain responsible for reviewing and authorizing the permissions required by each operation.
+
+
+
+https://github.com/user-attachments/assets/8cb2e42b-9539-40bb-a2af-3dd57dcdda15
+
+
