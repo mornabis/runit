@@ -5,7 +5,7 @@
 # ------------------------------------------
 
 RISH="$HOME/shizuku/rish"
-DIR="$HOME/whatsapp"
+DIR="$HOME/runit"
 
 CAPTURA="$DIR/pantalla.png"
 DESTINATARIO="Pepe"
