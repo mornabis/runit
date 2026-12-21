@@ -1,0 +1,187 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+# ------------------------------------------
+# CONFIGURACIÓN
+# ------------------------------------------
+
+RISH="$HOME/shizuku/rish"
+DIR="$HOME/whatsapp"
+
+CAPTURA="$DIR/pantalla.png"
+DESTINATARIO="Pepe"
+
+MENSAJE_PRINCIPAL="Holi"
+MENSAJE_ALTERNATIVO="Como estás? 🤗🤗"
+
+CONFIANZA_MINIMA=75
+
+mkdir -p "$DIR"
+
+# ------------------------------------------
+# COMPROBACIONES
+# ------------------------------------------
+
+if [ ! -x "$RISH" ]; then
+    echo "ERROR: Rish no está disponible."
+    exit 1
+fi
+
+if ! command -v tesseract >/dev/null 2>&1; then
+    echo "ERROR: Tesseract no está instalado."
+    exit 1
+fi
+
+if ! python -c "import pytesseract; from PIL import Image" 2>/dev/null; then
+    echo "ERROR: Faltan pytesseract o Pillow."
+    exit 1
+fi
+
+while true; do
+
+# ------------------------------------------
+# SELECCIÓN DEL MENSAJE
+# ------------------------------------------
+
+NUM=$(cat "$DIR/contador.txt" 2>/dev/null || echo 0)
+NUM=$((NUM + 1))
+
+if (( NUM % 2 == 0 )); then
+    MENSAJE="$MENSAJE_ALTERNATIVO"
+else
+    MENSAJE="$MENSAJE_PRINCIPAL"
+fi
+
+echo "$NUM" > "$DIR/contador.txt"
+
+echo "Iteración: $NUM"
+echo "Mensaje preparado: $MENSAJE"
+
+# ------------------------------------------
+# ABRIR WHATSAPP
+# ------------------------------------------
+
+TEXTO=$(python -c \
+'import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]) )' \
+"$MENSAJE")
+
+"$RISH" -c \
+"am start -a android.intent.action.VIEW -d 'https://wa.me/?text=$TEXTO'"
+
+echo
+echo "Esperando a que WhatsApp muestre la pantalla..."
+sleep 2
+
+# ------------------------------------------
+# CAPTURAR PANTALLA
+# ------------------------------------------
+
+"$RISH" -c "screencap -p" > "$CAPTURA"
+
+if [ ! -s "$CAPTURA" ]; then
+    echo "ERROR: No se pudo capturar la pantalla."
+    exit 1
+fi
+
+echo "Captura guardada: $CAPTURA"
+
+# ------------------------------------------
+# OCR Y RECUPERACIÓN DE COORDENADAS
+# ------------------------------------------
+
+RESULTADO=$(
+python - "$CAPTURA" "$DESTINATARIO" "$CONFIANZA_MINIMA" <<'PY'
+import sys
+import pytesseract
+from PIL import Image
+
+archivo, destinatario, minimo = sys.argv[1:]
+minimo = float(minimo)
+
+imagen = Image.open(archivo)
+
+datos = pytesseract.image_to_data(
+    imagen,
+    lang="eng+spa",
+    output_type=pytesseract.Output.DICT
+)
+
+resultados = []
+
+for i, palabra in enumerate(datos["text"]):
+    palabra = palabra.strip()
+
+    if palabra.casefold() == destinatario.casefold():
+        confianza = float(datos["conf"][i])
+
+        x = datos["left"][i]
+        y = datos["top"][i]
+        w = datos["width"][i]
+        h = datos["height"][i]
+
+        if confianza >= minimo:
+            centro_x = x + w // 2
+            centro_y = y + h // 2
+
+            resultados.append(
+                (centro_x, centro_y, confianza)
+            )
+
+if len(resultados) != 1:
+    print(
+        f"ERROR: Se encontraron {len(resultados)} "
+        "coincidencias válidas.",
+        file=sys.stderr
+    )
+    sys.exit(1)
+
+x, y, confianza = resultados[0]
+
+print(x, y)
+print(
+    f"Contacto reconocido: {destinatario} "
+    f"(confianza {confianza:.1f}%)",
+    file=sys.stderr
+)
+PY
+)
+
+ESTADO=$?
+
+if [ "$ESTADO" -ne 0 ] || [ -z "$RESULTADO" ]; then
+    echo "ERROR: No se pudieron obtener coordenadas fiables."
+    exit 1
+fi
+
+# ------------------------------------------
+# VARIABLES BASH
+# ------------------------------------------
+
+read -r X Y <<< "$RESULTADO"
+
+echo
+echo "------------------------------------------"
+echo "RESULTADO OCR"
+echo "------------------------------------------"
+echo "Contacto:    $DESTINATARIO"
+echo "Coordenada X: $X"
+echo "Coordenada Y: $Y"
+
+# Seleccionar Contacto
+"$RISH" -c "input tap $X $Y"
+
+sleep 1
+
+#Enviar a Contacto
+
+"$RISH" -c "input tap 1135 2515"
+
+sleep 1
+
+#Confirmar envio a Contacto
+"$RISH" -c "input tap 1135 2515"
+
+echo "------------------------------------------"
+
+echo
+echo "WhatsApp queda abierto."
+done
