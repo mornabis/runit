@@ -1,17 +1,117 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
+# RUNIT
+# Rootless Unix Native Interface Toolkit
+
 # ------------------------------------------
 # CONFIGURACIÓN
 # ------------------------------------------
+
+
+
+# Valores por defecto
+DESTINATARIO=""
+MENSAJE_PRINCIPAL=""
+MENSAJE_ALTERNATIVO=""
+
+# Mostrar ayuda
+show_help() {
+    cat <<'EOF'
+RUNIT - Rootless Unix Native Interface Toolkit
+
+Uso:
+  ./runit [opciones]
+
+Opciones:
+  -cn, --name VALUE       Nombre del recurso o elemento
+  -m1, --message-one VAL  Primer valor de texto
+  -m2, --message-two VAL  Segundo valor de texto
+  -h,  --help             Mostrar esta ayuda
+
+Ejemplo:
+  ./runit -cn "Nombre del contacto de whatsapp" -m1 "Valor 1" -m2 "Valor 2"
+EOF
+}
+
+# Error de argumentos
+argument_error() {
+    echo "ERROR: $1" >&2
+    echo "Usa -h para consultar la ayuda." >&2
+    exit 2
+}
+
+# Procesar argumentos
+
+parse_arguments() {
+
+    # Sin argumentos: mostrar ayuda
+    if [[ $# -eq 0 ]]; then
+        show_help
+        exit 0
+    fi
+
+    while [[ $# -gt 0 ]]; do
+
+        case "$1" in
+
+            -h|--help)
+                show_help
+                exit 0
+                ;;
+
+            -cn|--name)
+                [[ $# -ge 2 && -n "$2" ]] ||
+                    argument_error "Falta el valor de $1"
+
+                DESTINATARIO="$2"
+                shift 2
+                ;;
+
+            -m1|--message-one)
+                [[ $# -ge 2 && -n "$2" ]] ||
+                    argument_error "Falta el valor de $1"
+
+                MENSAJE_PRINCIPAL="$2"
+                shift 2
+                ;;
+
+            -m2|--message-two)
+                [[ $# -ge 2 && -n "$2" ]] ||
+                    argument_error "Falta el valor de $1"
+
+                MENSAJE_ALTERNATIVO="$2"
+                shift 2
+                ;;
+
+            -*)
+                argument_error "Opción desconocida: $1"
+                ;;
+
+            *)
+                argument_error "Argumento inesperado: $1"
+                ;;
+
+        esac
+
+    done
+}
+
+
+# Interpretar argumentos
+parse_arguments "$@"
+
+# Mostrar parámetros interpretados
+echo "RUNIT - Parámetros recibidos"
+echo "-----------------------------"
+echo "Nombre:             ${DESTINATARIO:-No especificado}"
+echo "Primer valor:       ${MENSAJE_PRINCIPAL:-No especificado}"
+echo "Segundo valor:      ${MENSAJE_ALTERNATIVO:-No especificado}"
+
 
 RISH="$HOME/shizuku/rish"
 DIR="$HOME/runit"
 
 CAPTURA="$DIR/pantalla.png"
-DESTINATARIO="Pepe"
-
-MENSAJE_PRINCIPAL="Holi"
-MENSAJE_ALTERNATIVO="Como estás? 🤗🤗"
 
 CONFIANZA_MINIMA=75
 
