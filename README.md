@@ -160,15 +160,19 @@ Installation with wget
 Alternatively, use "wget":
 
 mkdir -p ~/runit
+
 cd ~/runit
 
 Download the installer:
 
 wget -O install https://raw.githubusercontent.com/mornabis/runit/main/install
 
-Make the installer executable and run it:
+Make the installer executable:
 
 chmod +x install
+
+Run the installer:
+
 ./install
 
 ## 10. Current Development Status
