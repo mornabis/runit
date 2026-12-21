@@ -215,6 +215,44 @@ The project aims to give users greater control over the capabilities Android alr
 
 The current script is a proof of concept. Its implementation and functionality will evolve as the project develops.
 
+11. RUNIT Command-Line Usage
+
+RUNIT accepts command-line arguments to configure the values used during execution.
+
+Running RUNIT without arguments displays the help information:
+
+./runit
+
+Usage
+
+RUNIT - Rootless Unix Native Interface Toolkit
+
+Usage:
+  ./runit [options]
+
+Options:
+  -cn, --name VALUE          Resource or item name
+  -m1, --message-one VALUE   First text value
+  -m2, --message-two VALUE   Second text value
+  -h,  --help                Display this help message
+
+Example
+
+./runit -cn "WhatsApp contact name" -m1 "Value 1" -m2 "Value 2"
+
+Help
+
+You can display the available options at any time by running:
+
+./runit -h
+
+or:
+
+./runit --help
+
+If an unknown option is provided or a required value is missing, RUNIT displays an error message and exits with a non-zero status code.
+
+
 ### Security model
 
 RUNIT does not require root access and does not attempt to bypass Android's security restrictions.
