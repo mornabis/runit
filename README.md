@@ -153,3 +153,43 @@ cd runit
 wget -O install https://raw.githubusercontent.com/mornabis/runit/main/install
 chmod +x install
 ./install
+
+Current Development Status
+
+Current functionality
+
+The current "runit" script is an experimental proof of concept developed to explore how Android tasks can be controlled and automated from a command-line environment using Termux and Shizuku.
+
+Its current implementation demonstrates several technical capabilities:
+
+- Executing Android commands from a Termux shell.
+- Interacting with Android through Shizuku and Rish.
+- Capturing and processing screen images.
+- Using Tesseract OCR to recognize and locate text on screen.
+- Processing screen coordinates and interacting with Android's input interface.
+- Combining Bash and Python to coordinate different operations.
+
+The current script implements a specific experimental workflow. Its purpose is to demonstrate the technical possibilities of shell-based Android interaction, rather than to represent the final functionality or architecture of RUNIT.
+
+Project evolution
+
+The current implementation is a starting point for a broader project.
+
+RUNIT will progressively evolve into a modular Android system administration environment, inspired by traditional Unix philosophy.
+
+The long-term objective is to make Android system capabilities accessible from the command line, allowing users to inspect, manage and automate permitted system tasks through scripts and shell utilities.
+
+Future development will focus on:
+
+- General-purpose Android system administration.
+- Modular command-line tools and scripts.
+- Integration with Android system services through Shizuku.
+- Improved interaction between Termux, Rish and Android.
+- Transparent permission management.
+- Respect for Android's native security model.
+
+RUNIT does not require root access, bootloader unlocking or kernel modifications.
+
+The project aims to give users greater control over the capabilities Android already allows, bringing the power and flexibility of traditional system administration back to the command line.
+
+The current script is a proof of concept. Its implementation and functionality will evolve as the project develops.
