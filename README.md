@@ -19,3 +19,137 @@ Design principles
 - Respect for Android's security model.
 
 RunIt does not attempt to bypass Android security. It aims to make the capabilities Android already provides accessible, understandable and scriptable from the command line.
+
+## Requirements and Prerequisites
+
+RUNIT is designed to work on standard Android devices without root access, bootloader unlocking or kernel modifications.
+
+Before installing RUNIT, make sure your device meets the following requirements.
+
+### 1. Android requirements
+
+- Android 11 or later (recommended).
+- Wireless debugging support.
+- Developer options enabled.
+- An active Wi-Fi connection for the initial Shizuku pairing process.
+- Sufficient free storage space for Termux and the required packages.
+
+**Root access is not required.**
+
+### 2. Install Termux
+
+Termux provides the Linux-like command-line environment used by RUNIT.
+
+1. Open the **Google Play Store**.
+2. Search for **Termux**.
+3. Check that the developer is **Fredrik Fornwall**.
+4. Install the application.
+5. Open Termux and wait for the initial environment installation to finish.
+
+[Download Termux from Google Play](https://play.google.com/store/apps/details?id=com.termux)
+
+**Important:** The Google Play release of Termux is an experimental branch intended for Android 11 and later. It may have missing features or compatibility differences compared with the stable releases. RUNIT recommends using the same Termux distribution consistently throughout the installation.
+
+After opening Termux for the first time, update its package repositories:
+
+```bash
+pkg update && pkg upgrade -y
+```
+
+### 3. Install Shizuku
+
+Shizuku provides a controlled interface through which compatible applications and tools can access Android system APIs using the privileges granted by the Android debugging service.
+
+1. Open the **Google Play Store**.
+2. Search for **Shizuku**.
+3. Check that the developer is **RikkaApps**.
+4. Install the application.
+5. Open Shizuku.
+
+[Download Shizuku from Google Play](https://play.google.com/store/apps/details?id=moe.shizuku.privileged.api)
+
+Shizuku must be activated using Wireless Debugging on non-rooted Android 11+ devices.
+
+### 4. Enable Android Developer Options
+
+To allow Shizuku to communicate with Android system services, Developer Options must be enabled.
+
+1. Open Android **Settings**.
+2. Go to **About phone**.
+3. Locate **Build number** or the equivalent software version entry.
+4. Tap it seven times.
+5. Enter your PIN or password if requested.
+6. Android will confirm that Developer Options have been enabled.
+
+The exact menu location may vary depending on the device manufacturer.
+
+### 5. Enable Wireless Debugging
+
+1. Open **Settings**.
+2. Enter **Developer options**.
+3. Locate the **Wireless debugging** setting.
+4. Enable it.
+5. Confirm the request if Android displays a warning.
+
+Keep the device connected to Wi-Fi during the initial pairing process.
+
+### 6. Shizuku permissions and background operation
+
+For reliable operation:
+
+- Allow Shizuku to display notifications.
+- Allow Shizuku to run in the background.
+- Avoid restricting its background activity through battery optimization.
+- Keep Developer Options enabled.
+- Keep Wireless Debugging available when starting the Shizuku service.
+
+Some manufacturers apply additional background restrictions. These may need to be adjusted manually in the device settings.
+
+### 7. Android restart behaviour
+
+On non-rooted devices, Shizuku's privileged service does not persist across Android reboots.
+
+After restarting the device:
+
+1. Open Android Settings.
+2. Go to Developer Options.
+3. Make sure Wireless Debugging is enabled.
+4. Open Shizuku.
+5. Tap **Start** under the Wireless Debugging section.
+6. Wait until Shizuku reports that the service is running.
+
+**The initial pairing normally only needs to be performed once.** After a reboot, the service must be started again, but the device does not normally need to be paired again unless Android has lost or reset the pairing information.
+
+### 8. RUNIT and Rish
+
+RUNIT uses Termux as its command-line environment and Rish as an interface to the shell provided by Shizuku.
+
+Shizuku must be running before Rish can be used.
+
+The installation, permissions and configuration of Rish are covered in the dedicated installation documentation.
+
+### Security model
+
+RUNIT does not require root access and does not attempt to bypass Android's security restrictions.
+
+All operations remain subject to Android's permission model and the privileges available to the Shizuku service.
+
+Users remain responsible for reviewing and authorizing the permissions required by each operation.
+
+Installation with curl:
+
+cd
+mkdir -p runit
+cd runit
+curl -fsSL https://raw.githubusercontent.com/mornabis/runit/main/install -o install
+chmod +x install
+./install
+
+Installation with wget:
+
+cd
+mkdir -p runit
+cd runit
+wget -O install https://raw.githubusercontent.com/mornabis/runit/main/install
+chmod +x install
+./install
