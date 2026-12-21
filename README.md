@@ -132,23 +132,42 @@ Shizuku must be running before Rish can be used.
 
 The installation, permissions and configuration of Rish are covered in the dedicated installation documentation.
 
-## 9. RUNIT Installation
+9. RUNIT Installation
 
-Installation with curl:
+RUNIT can be installed directly from the Termux terminal using either "curl" or "wget".
 
-cd
-mkdir -p runit
-cd runit
+Installation with curl
+
+First, create the installation directory:
+
+mkdir -p ~/runit
+cd ~/runit
+
+Download the installer:
+
 curl -fsSL https://raw.githubusercontent.com/mornabis/runit/main/install -o install
+
+Make the installer executable:
+
 chmod +x install
+
+Run the installer:
+
 ./install
 
-Installation with wget:
+Installation with wget
 
-cd
-mkdir -p runit
-cd runit
+Alternatively, use "wget":
+
+mkdir -p ~/runit
+cd ~/runit
+
+Download the installer:
+
 wget -O install https://raw.githubusercontent.com/mornabis/runit/main/install
+
+Make the installer executable and run it:
+
 chmod +x install
 ./install
 
