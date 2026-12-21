@@ -1,4 +1,4 @@
-RunIt
+RUNIT — Rapid Unix Native Interface Toolkit
 
 <p align="center">
   <img src="assets/runit-banner.png" alt="RUNIT - Android System Administration" width="100%">
