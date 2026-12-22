@@ -23,13 +23,13 @@ Uso:
   ./runit [opciones]
 
 Opciones:
-  -cn, --name VALUE       Nombre del recurso o elemento
-  -m1, --message-one VAL  Primer valor de texto
-  -m2, --message-two VAL  Segundo valor de texto
+  -cn, --name VALUE       Nombre del contacto de whatsapp 
+  -m1, --message-one VAL  Primer mensaje 
+  -m2, --message-two VAL  Segundo mensaje
   -h,  --help             Mostrar esta ayuda
 
 Ejemplo:
-  ./runit -cn "Nombre del contacto de whatsapp" -m1 "Valor 1" -m2 "Valor 2"
+  ./runit -cn "Nombre" -m1 "Mensaje 2" -m2 "Mensaje 2"
 EOF
 }
 
