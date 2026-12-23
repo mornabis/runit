@@ -113,7 +113,7 @@ DIR="$HOME/runit"
 
 CAPTURA="$DIR/pantalla.png"
 
-CONFIANZA_MINIMA=75
+CONFIANZA_MINIMA=50
 
 mkdir -p "$DIR"
 
@@ -266,21 +266,27 @@ echo "Contacto:    $DESTINATARIO"
 echo "Coordenada X: $X"
 echo "Coordenada Y: $Y"
 
+
+echo "------------------------------------------"
+echo ""
+
+
 # Seleccionar Contacto
+echo "Seleccionando $DESTINATARIO en whatsapp"
 "$RISH" -c "input tap $X $Y"
 
 sleep 1
 
 #Enviar a Contacto
+echo "Enviando mensaje a $DESTINATARIO"
 
 "$RISH" -c "input tap 1135 2515"
 
 sleep 1
 
 #Confirmar envio a Contacto
+echo "Confirmando envío a $DESTINATARIO"
 "$RISH" -c "input tap 1135 2515"
-
-echo "------------------------------------------"
 
 echo
 echo "WhatsApp queda abierto."
