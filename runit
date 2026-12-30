@@ -13,6 +13,7 @@
 DESTINATARIO=""
 MENSAJE_PRINCIPAL=""
 MENSAJE_ALTERNATIVO=""
+SERVICIO="whatsapp"
 
 # Mostrar ayuda
 show_help() {
@@ -23,13 +24,14 @@ Uso:
   ./runit [opciones]
 
 Opciones:
-  -cn, --name VALUE       Nombre del contacto de whatsapp 
+  -s,  --service VALUE    Servicio de mensajería: whatsapp o telegram
+  -cn, --name VALUE       Nombre del contacto o usuario
   -m1, --message-one VAL  Primer mensaje 
   -m2, --message-two VAL  Segundo mensaje
   -h,  --help             Mostrar esta ayuda
 
 Ejemplo:
-  ./runit -cn "Nombre" -m1 "Mensaje 2" -m2 "Mensaje 2"
+  ./runit -s telegram -cn "Jackie" -m1 "Mensaje 1" -m2 "Mensaje 2"
 EOF
 }
 
@@ -57,6 +59,21 @@ parse_arguments() {
             -h|--help)
                 show_help
                 exit 0
+                ;;
+
+            -s|--service)
+                [[ $# -ge 2 && -n "$2" ]] ||
+                    argument_error "Falta el valor de $1"
+
+                case "$2" in
+                    whatsapp|telegram)
+                        SERVICIO="$2"
+                        ;;
+                    *)
+                        argument_error "Servicio no válido: $2 (usa whatsapp o telegram)"
+                        ;;
+                esac
+                shift 2
                 ;;
 
             -cn|--name)
@@ -103,6 +120,7 @@ parse_arguments "$@"
 # Mostrar parámetros interpretados
 echo "RUNIT - Parámetros recibidos"
 echo "-----------------------------"
+echo "Servicio:           $SERVICIO"
 echo "Nombre:             ${DESTINATARIO:-No especificado}"
 echo "Primer valor:       ${MENSAJE_PRINCIPAL:-No especificado}"
 echo "Segundo valor:      ${MENSAJE_ALTERNATIVO:-No especificado}"
@@ -157,18 +175,23 @@ echo "Iteración: $NUM"
 echo "Mensaje preparado: $MENSAJE"
 
 # ------------------------------------------
-# ABRIR WHATSAPP
+# ABRIR SERVICIO DE MENSAJERÍA
 # ------------------------------------------
 
 TEXTO=$(python -c \
 'import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]) )' \
 "$MENSAJE")
 
-"$RISH" -c \
-"am start -a android.intent.action.VIEW -d 'https://wa.me/?text=$TEXTO'"
+if [ "$SERVICIO" = "telegram" ]; then
+    URL="https://t.me/share/url?url=&text=$TEXTO"
+else
+    URL="https://wa.me/?text=$TEXTO"
+fi
+
+"$RISH" -c "am start -a android.intent.action.VIEW -d '$URL'"
 
 echo
-echo "Esperando a que WhatsApp muestre la pantalla..."
+echo "Esperando a que $SERVICIO muestre la pantalla..."
 sleep 2
 
 # ------------------------------------------
@@ -272,7 +295,7 @@ echo ""
 
 
 # Seleccionar Contacto
-echo "Seleccionando $DESTINATARIO en whatsapp"
+echo "Seleccionando $DESTINATARIO en $SERVICIO"
 "$RISH" -c "input tap $X $Y"
 
 sleep 1
@@ -289,5 +312,5 @@ echo "Confirmando envío a $DESTINATARIO"
 "$RISH" -c "input tap 1135 2515"
 
 echo
-echo "WhatsApp queda abierto."
+echo "$SERVICIO queda abierto."
 done

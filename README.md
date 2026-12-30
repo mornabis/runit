@@ -233,14 +233,23 @@ Usage:
   ./runit [options]
 
 Options:
-  -cn, --name VALUE          Resource or item name
+  -s,  --service VALUE       Messaging service: whatsapp or telegram
+  -cn, --name VALUE          Contact name or user
   -m1, --message-one VALUE   First text value
   -m2, --message-two VALUE   Second text value
   -h,  --help                Display this help message
 
 Example
 
-./runit -cn "WhatsApp contact name" -m1 "Value 1" -m2 "Value 2"
+./runit -s whatsapp -cn "WhatsApp contact name" -m1 "Value 1" -m2 "Value 2"
+
+To use Telegram, specify `-s telegram` and provide the recipient's Telegram username or contact name:
+
+```bash
+./runit -s telegram -cn "Jackie" -m1 "Value 1" -m2 "Value 2"
+```
+
+If `-s` is omitted, RUNIT uses WhatsApp.
 
 Help
 
