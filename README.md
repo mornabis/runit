@@ -243,7 +243,7 @@ Example
 
 ./runit -s whatsapp -cn "WhatsApp contact name" -m1 "Value 1" -m2 "Value 2"
 
-To use Telegram, specify `-s telegram` and provide the recipient's Telegram username or contact name:
+To open the Telegram app directly, specify `-s telegram` and provide the recipient's Telegram username or contact name:
 
 ```bash
 ./runit -s telegram -cn "Jackie" -m1 "Value 1" -m2 "Value 2"

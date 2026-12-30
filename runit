@@ -183,7 +183,7 @@ TEXTO=$(python -c \
 "$MENSAJE")
 
 if [ "$SERVICIO" = "telegram" ]; then
-    URL="https://t.me/share/url?url=&text=$TEXTO"
+    URL="tg://msg?text=$TEXTO"
 else
     URL="https://wa.me/?text=$TEXTO"
 fi
