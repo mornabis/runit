@@ -137,6 +137,7 @@ CAPTURA="$DIR/pantalla.png"
 CONFIANZA_MINIMA=50
 TELEGRAM_BUSQUEDA_X=610
 TELEGRAM_BUSQUEDA_Y=356
+TELEGRAM_RESULTADO_MIN_Y=280
 WHATSAPP_BUSQUEDA_X=1147
 WHATSAPP_BUSQUEDA_Y=205
 
@@ -239,16 +240,17 @@ echo "Captura guardada: $CAPTURA"
 
 RESULTADO=$(
 python - "$CAPTURA" "$DESTINATARIO" "$CONFIANZA_MINIMA" \
-    "$SERVICIO" "$NUM" <<'PY'
+    "$SERVICIO" "$NUM" "$TELEGRAM_RESULTADO_MIN_Y" <<'PY'
 import re
 import sys
 import unicodedata
 import pytesseract
 from PIL import Image
 
-archivo, destinatario, minimo, servicio, iteracion = sys.argv[1:]
+archivo, destinatario, minimo, servicio, iteracion, resultado_min_y = sys.argv[1:]
 minimo = float(minimo)
 iteracion = int(iteracion)
+resultado_min_y = int(resultado_min_y)
 
 def normalizar(texto):
     texto = unicodedata.normalize("NFKD", texto.casefold())
@@ -311,9 +313,12 @@ for linea in lineas.values():
 
 if servicio == "telegram":
     resultados.sort(key=lambda resultado: resultado[1])
-    # Telegram may match both the search field and the contact row.
-    indice = 1 if iteracion % 2 == 0 and len(resultados) > 1 else 0
-    resultados = resultados[indice:indice + 1]
+    if iteracion % 2 == 0:
+        resultados = [
+            resultado for resultado in resultados
+            if resultado[1] > resultado_min_y
+        ]
+    resultados = resultados[:1]
 
 if len(resultados) != 1:
     print(

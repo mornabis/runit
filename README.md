@@ -253,7 +253,7 @@ If `-s` is omitted, RUNIT uses WhatsApp.
 
 RUNIT searches for the specified contact in the selected app, then uses OCR to select the matching search result before sending.
 The search taps use fixed coordinates based on the supplied 1220x2719 screenshots; other screen sizes or app layouts may require changing the search coordinates in `runit`.
-Telegram selects the first OCR match on odd iterations and the second on even iterations when both are present, falling back to the only match otherwise.
+On even Telegram iterations, RUNIT ignores OCR matches in the search field and selects the first matching result below it.
 
 Help
 
