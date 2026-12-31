@@ -239,16 +239,16 @@ echo "Captura guardada: $CAPTURA"
 
 RESULTADO=$(
 python - "$CAPTURA" "$DESTINATARIO" "$CONFIANZA_MINIMA" \
-    "$SERVICIO" "$TELEGRAM_BUSQUEDA_Y" <<'PY'
+    "$SERVICIO" "$NUM" <<'PY'
 import re
 import sys
 import unicodedata
 import pytesseract
 from PIL import Image
 
-archivo, destinatario, minimo, servicio, busqueda_y = sys.argv[1:]
+archivo, destinatario, minimo, servicio, iteracion = sys.argv[1:]
 minimo = float(minimo)
-busqueda_y = int(busqueda_y)
+iteracion = int(iteracion)
 
 def normalizar(texto):
     texto = unicodedata.normalize("NFKD", texto.casefold())
@@ -310,12 +310,10 @@ for linea in lineas.values():
         )
 
 if servicio == "telegram":
-    resultados = [
-        resultado for resultado in resultados
-        if resultado[1] > busqueda_y + 70
-    ]
     resultados.sort(key=lambda resultado: resultado[1])
-    resultados = resultados[:1]
+    # Telegram may match both the search field and the contact row.
+    indice = 1 if iteracion % 2 == 0 and len(resultados) > 1 else 0
+    resultados = resultados[indice:indice + 1]
 
 if len(resultados) != 1:
     print(
