@@ -137,7 +137,8 @@ CAPTURA="$DIR/pantalla.png"
 CONFIANZA_MINIMA=50
 TELEGRAM_BUSQUEDA_X=610
 TELEGRAM_BUSQUEDA_Y=356
-TELEGRAM_RESULTADO_MIN_Y=280
+TELEGRAM_RESULTADO_X=320
+TELEGRAM_RESULTADO_Y=350
 WHATSAPP_BUSQUEDA_X=1147
 WHATSAPP_BUSQUEDA_Y=205
 
@@ -235,22 +236,24 @@ fi
 echo "Captura guardada: $CAPTURA"
 
 # ------------------------------------------
-# OCR Y RECUPERACIÓN DE COORDENADAS
+# SELECCIONAR EL RESULTADO
 # ------------------------------------------
 
+if [ "$SERVICIO" = "telegram" ]; then
+    X="$TELEGRAM_RESULTADO_X"
+    Y="$TELEGRAM_RESULTADO_Y"
+    echo "Seleccionando el primer resultado de Telegram."
+else
 RESULTADO=$(
-python - "$CAPTURA" "$DESTINATARIO" "$CONFIANZA_MINIMA" \
-    "$SERVICIO" "$NUM" "$TELEGRAM_RESULTADO_MIN_Y" <<'PY'
+python - "$CAPTURA" "$DESTINATARIO" "$CONFIANZA_MINIMA" <<'PY'
 import re
 import sys
 import unicodedata
 import pytesseract
 from PIL import Image
 
-archivo, destinatario, minimo, servicio, iteracion, resultado_min_y = sys.argv[1:]
+archivo, destinatario, minimo = sys.argv[1:]
 minimo = float(minimo)
-iteracion = int(iteracion)
-resultado_min_y = int(resultado_min_y)
 
 def normalizar(texto):
     texto = unicodedata.normalize("NFKD", texto.casefold())
@@ -311,15 +314,6 @@ for linea in lineas.values():
             ((x + derecha) // 2, (y + abajo) // 2, confianza)
         )
 
-if servicio == "telegram":
-    resultados.sort(key=lambda resultado: resultado[1])
-    if iteracion % 2 == 0:
-        resultados = [
-            resultado for resultado in resultados
-            if resultado[1] > resultado_min_y
-        ]
-    resultados = resultados[:1]
-
 if len(resultados) != 1:
     print(
         f"ERROR: Se encontraron {len(resultados)} "
@@ -351,6 +345,7 @@ fi
 # ------------------------------------------
 
 read -r X Y <<< "$RESULTADO"
+fi
 
 echo
 echo "------------------------------------------"
