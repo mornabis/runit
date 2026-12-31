@@ -117,6 +117,9 @@ parse_arguments() {
 # Interpretar argumentos
 parse_arguments "$@"
 
+[[ -n "$DESTINATARIO" ]] ||
+    argument_error "Debes indicar un contacto con -cn"
+
 # Mostrar parámetros interpretados
 echo "RUNIT - Parámetros recibidos"
 echo "-----------------------------"
@@ -132,6 +135,10 @@ DIR="$HOME/runit"
 CAPTURA="$DIR/pantalla.png"
 
 CONFIANZA_MINIMA=50
+TELEGRAM_BUSQUEDA_X=610
+TELEGRAM_BUSQUEDA_Y=356
+WHATSAPP_BUSQUEDA_X=1147
+WHATSAPP_BUSQUEDA_Y=205
 
 mkdir -p "$DIR"
 
@@ -195,6 +202,25 @@ echo "Esperando a que $SERVICIO muestre la pantalla..."
 sleep 2
 
 # ------------------------------------------
+# BUSCAR DESTINATARIO
+# ------------------------------------------
+
+if [ "$SERVICIO" = "telegram" ]; then
+    "$RISH" -c "input tap $TELEGRAM_BUSQUEDA_X $TELEGRAM_BUSQUEDA_Y"
+else
+    "$RISH" -c "input tap $WHATSAPP_BUSQUEDA_X $WHATSAPP_BUSQUEDA_Y"
+fi
+
+sleep 1
+
+BUSQUEDA=$(python -c \
+'import shlex,sys; print(shlex.quote(sys.argv[1].replace(" ", "%s")))' \
+"$DESTINATARIO")
+
+"$RISH" -c "input text $BUSQUEDA"
+sleep 2
+
+# ------------------------------------------
 # CAPTURAR PANTALLA
 # ------------------------------------------
 
@@ -213,12 +239,22 @@ echo "Captura guardada: $CAPTURA"
 
 RESULTADO=$(
 python - "$CAPTURA" "$DESTINATARIO" "$CONFIANZA_MINIMA" <<'PY'
+import re
 import sys
+import unicodedata
 import pytesseract
 from PIL import Image
 
 archivo, destinatario, minimo = sys.argv[1:]
 minimo = float(minimo)
+
+def normalizar(texto):
+    texto = unicodedata.normalize("NFKD", texto.casefold())
+    texto = "".join(
+        caracter for caracter in texto
+        if not unicodedata.combining(caracter)
+    )
+    return " ".join(texto.split())
 
 imagen = Image.open(archivo)
 
@@ -228,26 +264,48 @@ datos = pytesseract.image_to_data(
     output_type=pytesseract.Output.DICT
 )
 
-resultados = []
+lineas = {}
 
 for i, palabra in enumerate(datos["text"]):
     palabra = palabra.strip()
+    if not palabra:
+        continue
 
-    if palabra.casefold() == destinatario.casefold():
-        confianza = float(datos["conf"][i])
+    clave = (
+        datos["block_num"][i],
+        datos["par_num"][i],
+        datos["line_num"][i],
+    )
+    linea = lineas.setdefault(
+        clave,
+        {"palabras": [], "confianzas": [], "left": [], "top": [],
+         "right": [], "bottom": []},
+    )
+    linea["palabras"].append(palabra)
+    linea["confianzas"].append(float(datos["conf"][i]))
+    linea["left"].append(datos["left"][i])
+    linea["top"].append(datos["top"][i])
+    linea["right"].append(datos["left"][i] + datos["width"][i])
+    linea["bottom"].append(datos["top"][i] + datos["height"][i])
 
-        x = datos["left"][i]
-        y = datos["top"][i]
-        w = datos["width"][i]
-        h = datos["height"][i]
+destinatario_normalizado = normalizar(destinatario)
+patron = re.compile(
+    rf"(?<!\w){re.escape(destinatario_normalizado)}(?!\w)"
+)
+resultados = []
 
-        if confianza >= minimo:
-            centro_x = x + w // 2
-            centro_y = y + h // 2
+for linea in lineas.values():
+    texto = normalizar(" ".join(linea["palabras"]))
+    confianza = sum(linea["confianzas"]) / len(linea["confianzas"])
 
-            resultados.append(
-                (centro_x, centro_y, confianza)
-            )
+    if patron.search(texto) and confianza >= minimo:
+        x = min(linea["left"])
+        y = min(linea["top"])
+        derecha = max(linea["right"])
+        abajo = max(linea["bottom"])
+        resultados.append(
+            ((x + derecha) // 2, (y + abajo) // 2, confianza)
+        )
 
 if len(resultados) != 1:
     print(

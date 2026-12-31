@@ -234,7 +234,7 @@ Usage:
 
 Options:
   -s,  --service VALUE       Messaging service: whatsapp or telegram
-  -cn, --name VALUE          Contact name or user
+  -cn, --name VALUE          Contact name or user to search for
   -m1, --message-one VALUE   First text value
   -m2, --message-two VALUE   Second text value
   -h,  --help                Display this help message
@@ -250,6 +250,9 @@ To open the Telegram app directly, specify `-s telegram` and provide the recipie
 ```
 
 If `-s` is omitted, RUNIT uses WhatsApp.
+
+RUNIT searches for the specified contact in the selected app, then uses OCR to select the matching search result before sending.
+The search taps use fixed coordinates based on the supplied 1220x2719 screenshots; other screen sizes or app layouts may require changing the search coordinates in `runit`.
 
 Help
 
