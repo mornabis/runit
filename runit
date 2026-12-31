@@ -141,6 +141,8 @@ TELEGRAM_RESULTADO_X=320
 TELEGRAM_RESULTADO_Y=350
 WHATSAPP_BUSQUEDA_X=1147
 WHATSAPP_BUSQUEDA_Y=205
+WHATSAPP_ENVIAR_X=1124
+WHATSAPP_ENVIAR_Y=1475
 
 mkdir -p "$DIR"
 
@@ -369,7 +371,11 @@ sleep 1
 #Enviar a Contacto
 echo "Enviando mensaje a $DESTINATARIO"
 
-"$RISH" -c "input tap 1135 2515"
+if [ "$SERVICIO" = "whatsapp" ]; then
+    "$RISH" -c "input tap $WHATSAPP_ENVIAR_X $WHATSAPP_ENVIAR_Y"
+else
+    "$RISH" -c "input tap 1135 2515"
+fi
 
 sleep 1
 

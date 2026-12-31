@@ -252,7 +252,7 @@ To open the Telegram app directly, specify `-s telegram` and provide the recipie
 If `-s` is omitted, RUNIT uses WhatsApp.
 
 RUNIT searches for the specified contact in the selected app, then uses OCR to select the matching search result before sending.
-The search and Telegram first-result taps use fixed coordinates based on the supplied 1220x2719 screenshots; other screen sizes or app layouts may require changing these coordinates in `runit`.
+The search, Telegram first-result, and WhatsApp send-button taps use fixed coordinates based on the supplied 1220x2719 screenshots; other screen sizes or app layouts may require changing these coordinates in `runit`.
 
 Help
 
