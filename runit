@@ -13,6 +13,7 @@
 DESTINATARIO=""
 MENSAJE_PRINCIPAL=""
 MENSAJE_ALTERNATIVO=""
+SERVICIO="whatsapp"
 
 # Mostrar ayuda
 show_help() {
@@ -23,13 +24,14 @@ Uso:
   ./runit [opciones]
 
 Opciones:
-  -cn, --name VALUE       Nombre del contacto de whatsapp 
+  -s,  --service VALUE    Servicio de mensajería: whatsapp o telegram
+  -cn, --name VALUE       Nombre del contacto o usuario
   -m1, --message-one VAL  Primer mensaje 
   -m2, --message-two VAL  Segundo mensaje
   -h,  --help             Mostrar esta ayuda
 
 Ejemplo:
-  ./runit -cn "Nombre" -m1 "Mensaje 2" -m2 "Mensaje 2"
+  ./runit -s telegram -cn "Jackie" -m1 "Mensaje 1" -m2 "Mensaje 2"
 EOF
 }
 
@@ -57,6 +59,21 @@ parse_arguments() {
             -h|--help)
                 show_help
                 exit 0
+                ;;
+
+            -s|--service)
+                [[ $# -ge 2 && -n "$2" ]] ||
+                    argument_error "Falta el valor de $1"
+
+                case "$2" in
+                    whatsapp|telegram)
+                        SERVICIO="$2"
+                        ;;
+                    *)
+                        argument_error "Servicio no válido: $2 (usa whatsapp o telegram)"
+                        ;;
+                esac
+                shift 2
                 ;;
 
             -cn|--name)
@@ -100,9 +117,13 @@ parse_arguments() {
 # Interpretar argumentos
 parse_arguments "$@"
 
+[[ -n "$DESTINATARIO" ]] ||
+    argument_error "Debes indicar un contacto con -cn"
+
 # Mostrar parámetros interpretados
 echo "RUNIT - Parámetros recibidos"
 echo "-----------------------------"
+echo "Servicio:           $SERVICIO"
 echo "Nombre:             ${DESTINATARIO:-No especificado}"
 echo "Primer valor:       ${MENSAJE_PRINCIPAL:-No especificado}"
 echo "Segundo valor:      ${MENSAJE_ALTERNATIVO:-No especificado}"
@@ -113,7 +134,16 @@ DIR="$HOME/runit"
 
 CAPTURA="$DIR/pantalla.png"
 
-CONFIANZA_MINIMA=50
+TELEGRAM_BUSQUEDA_X=610
+TELEGRAM_BUSQUEDA_Y=356
+TELEGRAM_RESULTADO_X=320
+TELEGRAM_RESULTADO_Y=350
+WHATSAPP_BUSQUEDA_X=1147
+WHATSAPP_BUSQUEDA_Y=205
+WHATSAPP_RESULTADO_X=430
+WHATSAPP_RESULTADO_Y=535
+WHATSAPP_ENVIAR_X=1124
+WHATSAPP_ENVIAR_Y=1475
 
 mkdir -p "$DIR"
 
@@ -123,16 +153,6 @@ mkdir -p "$DIR"
 
 if [ ! -x "$RISH" ]; then
     echo "ERROR: Rish no está disponible."
-    exit 1
-fi
-
-if ! command -v tesseract >/dev/null 2>&1; then
-    echo "ERROR: Tesseract no está instalado."
-    exit 1
-fi
-
-if ! python -c "import pytesseract; from PIL import Image" 2>/dev/null; then
-    echo "ERROR: Faltan pytesseract o Pillow."
     exit 1
 fi
 
@@ -157,18 +177,42 @@ echo "Iteración: $NUM"
 echo "Mensaje preparado: $MENSAJE"
 
 # ------------------------------------------
-# ABRIR WHATSAPP
+# ABRIR SERVICIO DE MENSAJERÍA
 # ------------------------------------------
 
 TEXTO=$(python -c \
 'import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]) )' \
 "$MENSAJE")
 
-"$RISH" -c \
-"am start -a android.intent.action.VIEW -d 'https://wa.me/?text=$TEXTO'"
+if [ "$SERVICIO" = "telegram" ]; then
+    URL="tg://msg?text=$TEXTO"
+else
+    URL="https://wa.me/?text=$TEXTO"
+fi
+
+"$RISH" -c "am start -a android.intent.action.VIEW -d '$URL'"
 
 echo
-echo "Esperando a que WhatsApp muestre la pantalla..."
+echo "Esperando a que $SERVICIO muestre la pantalla..."
+sleep 2
+
+# ------------------------------------------
+# BUSCAR DESTINATARIO
+# ------------------------------------------
+
+if [ "$SERVICIO" = "telegram" ]; then
+    "$RISH" -c "input tap $TELEGRAM_BUSQUEDA_X $TELEGRAM_BUSQUEDA_Y"
+else
+    "$RISH" -c "input tap $WHATSAPP_BUSQUEDA_X $WHATSAPP_BUSQUEDA_Y"
+fi
+
+sleep 1
+
+BUSQUEDA=$(python -c \
+'import shlex,sys; print(shlex.quote(sys.argv[1].replace(" ", "%s")))' \
+"$DESTINATARIO")
+
+"$RISH" -c "input text $BUSQUEDA"
 sleep 2
 
 # ------------------------------------------
@@ -185,82 +229,22 @@ fi
 echo "Captura guardada: $CAPTURA"
 
 # ------------------------------------------
-# OCR Y RECUPERACIÓN DE COORDENADAS
+# SELECCIONAR EL RESULTADO
 # ------------------------------------------
 
-RESULTADO=$(
-python - "$CAPTURA" "$DESTINATARIO" "$CONFIANZA_MINIMA" <<'PY'
-import sys
-import pytesseract
-from PIL import Image
-
-archivo, destinatario, minimo = sys.argv[1:]
-minimo = float(minimo)
-
-imagen = Image.open(archivo)
-
-datos = pytesseract.image_to_data(
-    imagen,
-    lang="eng+spa",
-    output_type=pytesseract.Output.DICT
-)
-
-resultados = []
-
-for i, palabra in enumerate(datos["text"]):
-    palabra = palabra.strip()
-
-    if palabra.casefold() == destinatario.casefold():
-        confianza = float(datos["conf"][i])
-
-        x = datos["left"][i]
-        y = datos["top"][i]
-        w = datos["width"][i]
-        h = datos["height"][i]
-
-        if confianza >= minimo:
-            centro_x = x + w // 2
-            centro_y = y + h // 2
-
-            resultados.append(
-                (centro_x, centro_y, confianza)
-            )
-
-if len(resultados) != 1:
-    print(
-        f"ERROR: Se encontraron {len(resultados)} "
-        "coincidencias válidas.",
-        file=sys.stderr
-    )
-    sys.exit(1)
-
-x, y, confianza = resultados[0]
-
-print(x, y)
-print(
-    f"Contacto reconocido: {destinatario} "
-    f"(confianza {confianza:.1f}%)",
-    file=sys.stderr
-)
-PY
-)
-
-ESTADO=$?
-
-if [ "$ESTADO" -ne 0 ] || [ -z "$RESULTADO" ]; then
-    echo "ERROR: No se pudieron obtener coordenadas fiables."
-    exit 1
+if [ "$SERVICIO" = "telegram" ]; then
+    X="$TELEGRAM_RESULTADO_X"
+    Y="$TELEGRAM_RESULTADO_Y"
+    echo "Seleccionando el primer resultado de Telegram."
+else
+    X="$WHATSAPP_RESULTADO_X"
+    Y="$WHATSAPP_RESULTADO_Y"
+    echo "Seleccionando el primer resultado de WhatsApp."
 fi
-
-# ------------------------------------------
-# VARIABLES BASH
-# ------------------------------------------
-
-read -r X Y <<< "$RESULTADO"
 
 echo
 echo "------------------------------------------"
-echo "RESULTADO OCR"
+echo "RESULTADO"
 echo "------------------------------------------"
 echo "Contacto:    $DESTINATARIO"
 echo "Coordenada X: $X"
@@ -272,7 +256,7 @@ echo ""
 
 
 # Seleccionar Contacto
-echo "Seleccionando $DESTINATARIO en whatsapp"
+echo "Seleccionando $DESTINATARIO en $SERVICIO"
 "$RISH" -c "input tap $X $Y"
 
 sleep 1
@@ -280,7 +264,11 @@ sleep 1
 #Enviar a Contacto
 echo "Enviando mensaje a $DESTINATARIO"
 
-"$RISH" -c "input tap 1135 2515"
+if [ "$SERVICIO" = "whatsapp" ]; then
+    "$RISH" -c "input tap $WHATSAPP_ENVIAR_X $WHATSAPP_ENVIAR_Y"
+else
+    "$RISH" -c "input tap 1135 2515"
+fi
 
 sleep 1
 
@@ -289,5 +277,5 @@ echo "Confirmando envío a $DESTINATARIO"
 "$RISH" -c "input tap 1135 2515"
 
 echo
-echo "WhatsApp queda abierto."
+echo "$SERVICIO queda abierto."
 done

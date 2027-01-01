@@ -187,7 +187,6 @@ Its current implementation demonstrates several technical capabilities:
 - Executing Android commands from a Termux shell.
 - Interacting with Android through Shizuku and Rish.
 - Capturing and processing screen images.
-- Using Tesseract OCR to recognize and locate text on screen.
 - Processing screen coordinates and interacting with Android's input interface.
 - Combining Bash and Python to coordinate different operations.
 
@@ -232,14 +231,25 @@ Usage:
   ./runit [options]
 
 Options:
-  -cn, --name VALUE          Resource or item name
+  -s,  --service VALUE       Messaging service: whatsapp or telegram
+  -cn, --name VALUE          Contact name or user to search for
   -m1, --message-one VALUE   First text value
   -m2, --message-two VALUE   Second text value
   -h,  --help                Display this help message
 
 Example
 
-./runit -cn "WhatsApp contact name" -m1 "Value 1" -m2 "Value 2"
+./runit -s whatsapp -cn "WhatsApp contact name" -m1 "Value 1" -m2 "Value 2"
+
+To open the Telegram app directly, specify `-s telegram` and provide the recipient's Telegram username or contact name:
+
+```bash
+./runit -s telegram -cn "Jackie" -m1 "Value 1" -m2 "Value 2"
+```
+
+If `-s` is omitted, RUNIT uses WhatsApp.
+
+RUNIT searches for the specified contact and selects the first result using fixed coordinates before sending. The search, result, and WhatsApp send-button taps use fixed coordinates based on supplied 1220x2719 screenshots; other screen sizes or app layouts may require changing them in `runit`. A screenshot is saved to `~/runit/pantalla.png` after searching.
 
 Help
 
@@ -261,8 +271,6 @@ RUNIT does not require root access and does not attempt to bypass Android's secu
 All operations remain subject to Android's permission model and the privileges available to the Shizuku service.
 
 Users remain responsible for reviewing and authorizing the permissions required by each operation.
-
-
 
 
 

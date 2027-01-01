@@ -8,7 +8,7 @@
 
 set -Eeuo pipefail
 
-VERSION="0.1.0"
+VERSION="1.0.0"
 PROJECT="RUNIT"
 
 # ------------------------------------------------------------
@@ -113,8 +113,6 @@ PACKAGES=(
     nano
     procps
     python
-    tesseract
-    tesseract-data-spa
 )
 
 info "Installing system packages..."
@@ -122,16 +120,6 @@ info "Installing system packages..."
 pkg install -y "${PACKAGES[@]}"
 
 success "System packages installed."
-
-# ------------------------------------------------------------
-# Python dependencies
-# ------------------------------------------------------------
-
-info "Installing Python dependencies..."
-
-python -m pip install pillow pytesseract
-
-success "Python dependencies installed."
 
 # ------------------------------------------------------------
 # Installation verification
@@ -145,7 +133,6 @@ COMMANDS=(
     wget
     git
     python
-    tesseract
     jq
 )
 
@@ -157,40 +144,6 @@ for cmd in "${COMMANDS[@]}"; do
         exit 1
     fi
 done
-
-info "Checking Python modules..."
-
-python - <<'PY'
-import sys
-
-modules = ("PIL", "pytesseract")
-
-failed = False
-
-for module in modules:
-    try:
-        imported = __import__(module)
-        version = getattr(imported, "__version__", "installed")
-        print(f"[ OK ] {module}: {version}")
-    except ImportError:
-        print(f"[ERROR] {module}: not installed")
-        failed = True
-
-if failed:
-    sys.exit(1)
-PY
-
-# ------------------------------------------------------------
-# OCR language verification
-# ------------------------------------------------------------
-
-info "Checking Tesseract languages..."
-
-if tesseract --list-langs 2>/dev/null | grep -qx "spa"; then
-    success "Spanish OCR language data available."
-else
-    warning "Spanish OCR language data not detected."
-fi
 
 # ------------------------------------------------------------
 # Shizuku / Rish status
@@ -219,7 +172,6 @@ printf '\n'
 info "Installed environment:"
 printf '  Termux:       %s\n' "$PREFIX"
 printf '  Python:       %s\n' "$(python --version 2>&1)"
-printf '  Tesseract:    %s\n' "$(tesseract --version 2>&1 | head -n 1)"
 printf '\n'
 
 warning "Shizuku must be started separately."
