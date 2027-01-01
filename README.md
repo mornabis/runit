@@ -6,7 +6,6 @@ RUNIT — Rootless Unix Native Interface Toolkit
 
 Android system administration from the shell.
 
-Demo video at the bottom of the page.
 
 RunIt is an open-source project that brings a traditional system administration approach to modern Android devices.
 
@@ -275,8 +274,5 @@ All operations remain subject to Android's permission model and the privileges a
 
 Users remain responsible for reviewing and authorizing the permissions required by each operation.
 
-
-
-https://github.com/user-attachments/assets/8cb2e42b-9539-40bb-a2af-3dd57dcdda15
 
 
