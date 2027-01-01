@@ -187,7 +187,6 @@ Its current implementation demonstrates several technical capabilities:
 - Executing Android commands from a Termux shell.
 - Interacting with Android through Shizuku and Rish.
 - Capturing and processing screen images.
-- Using Tesseract OCR to recognize and locate text on screen.
 - Processing screen coordinates and interacting with Android's input interface.
 - Combining Bash and Python to coordinate different operations.
 
@@ -250,8 +249,7 @@ To open the Telegram app directly, specify `-s telegram` and provide the recipie
 
 If `-s` is omitted, RUNIT uses WhatsApp.
 
-RUNIT searches for the specified contact in the selected app, then uses OCR to select the matching search result before sending.
-The search, Telegram first-result, and WhatsApp send-button taps use fixed coordinates based on the supplied 1220x2719 screenshots; other screen sizes or app layouts may require changing these coordinates in `runit`.
+RUNIT searches for the specified contact and selects the first result using fixed coordinates before sending. The search, result, and WhatsApp send-button taps use fixed coordinates based on supplied 1220x2719 screenshots; other screen sizes or app layouts may require changing them in `runit`. A screenshot is saved to `~/runit/pantalla.png` after searching.
 
 Help
 

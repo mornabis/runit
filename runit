@@ -134,13 +134,14 @@ DIR="$HOME/runit"
 
 CAPTURA="$DIR/pantalla.png"
 
-CONFIANZA_MINIMA=50
 TELEGRAM_BUSQUEDA_X=610
 TELEGRAM_BUSQUEDA_Y=356
 TELEGRAM_RESULTADO_X=320
 TELEGRAM_RESULTADO_Y=350
 WHATSAPP_BUSQUEDA_X=1147
 WHATSAPP_BUSQUEDA_Y=205
+WHATSAPP_RESULTADO_X=430
+WHATSAPP_RESULTADO_Y=535
 WHATSAPP_ENVIAR_X=1124
 WHATSAPP_ENVIAR_Y=1475
 
@@ -152,16 +153,6 @@ mkdir -p "$DIR"
 
 if [ ! -x "$RISH" ]; then
     echo "ERROR: Rish no está disponible."
-    exit 1
-fi
-
-if ! command -v tesseract >/dev/null 2>&1; then
-    echo "ERROR: Tesseract no está instalado."
-    exit 1
-fi
-
-if ! python -c "import pytesseract; from PIL import Image" 2>/dev/null; then
-    echo "ERROR: Faltan pytesseract o Pillow."
     exit 1
 fi
 
@@ -246,112 +237,14 @@ if [ "$SERVICIO" = "telegram" ]; then
     Y="$TELEGRAM_RESULTADO_Y"
     echo "Seleccionando el primer resultado de Telegram."
 else
-RESULTADO=$(
-python - "$CAPTURA" "$DESTINATARIO" "$CONFIANZA_MINIMA" <<'PY'
-import re
-import sys
-import unicodedata
-import pytesseract
-from PIL import Image
-
-archivo, destinatario, minimo = sys.argv[1:]
-minimo = float(minimo)
-
-def normalizar(texto):
-    texto = unicodedata.normalize("NFKD", texto.casefold())
-    texto = "".join(
-        caracter for caracter in texto
-        if not unicodedata.combining(caracter)
-    )
-    return " ".join(texto.split())
-
-imagen = Image.open(archivo)
-
-datos = pytesseract.image_to_data(
-    imagen,
-    lang="eng+spa",
-    output_type=pytesseract.Output.DICT
-)
-
-lineas = {}
-
-for i, palabra in enumerate(datos["text"]):
-    palabra = palabra.strip()
-    if not palabra:
-        continue
-
-    clave = (
-        datos["block_num"][i],
-        datos["par_num"][i],
-        datos["line_num"][i],
-    )
-    linea = lineas.setdefault(
-        clave,
-        {"palabras": [], "confianzas": [], "left": [], "top": [],
-         "right": [], "bottom": []},
-    )
-    linea["palabras"].append(palabra)
-    linea["confianzas"].append(float(datos["conf"][i]))
-    linea["left"].append(datos["left"][i])
-    linea["top"].append(datos["top"][i])
-    linea["right"].append(datos["left"][i] + datos["width"][i])
-    linea["bottom"].append(datos["top"][i] + datos["height"][i])
-
-destinatario_normalizado = normalizar(destinatario)
-patron = re.compile(
-    rf"(?<!\w){re.escape(destinatario_normalizado)}(?!\w)"
-)
-resultados = []
-
-for linea in lineas.values():
-    texto = normalizar(" ".join(linea["palabras"]))
-    confianza = sum(linea["confianzas"]) / len(linea["confianzas"])
-
-    if patron.search(texto) and confianza >= minimo:
-        x = min(linea["left"])
-        y = min(linea["top"])
-        derecha = max(linea["right"])
-        abajo = max(linea["bottom"])
-        resultados.append(
-            ((x + derecha) // 2, (y + abajo) // 2, confianza)
-        )
-
-if len(resultados) != 1:
-    print(
-        f"ERROR: Se encontraron {len(resultados)} "
-        "coincidencias válidas.",
-        file=sys.stderr
-    )
-    sys.exit(1)
-
-x, y, confianza = resultados[0]
-
-print(x, y)
-print(
-    f"Contacto reconocido: {destinatario} "
-    f"(confianza {confianza:.1f}%)",
-    file=sys.stderr
-)
-PY
-)
-
-ESTADO=$?
-
-if [ "$ESTADO" -ne 0 ] || [ -z "$RESULTADO" ]; then
-    echo "ERROR: No se pudieron obtener coordenadas fiables."
-    exit 1
-fi
-
-# ------------------------------------------
-# VARIABLES BASH
-# ------------------------------------------
-
-read -r X Y <<< "$RESULTADO"
+    X="$WHATSAPP_RESULTADO_X"
+    Y="$WHATSAPP_RESULTADO_Y"
+    echo "Seleccionando el primer resultado de WhatsApp."
 fi
 
 echo
 echo "------------------------------------------"
-echo "RESULTADO OCR"
+echo "RESULTADO"
 echo "------------------------------------------"
 echo "Contacto:    $DESTINATARIO"
 echo "Coordenada X: $X"
